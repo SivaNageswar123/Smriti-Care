@@ -1,0 +1,38 @@
+export const TRANSLATIONS = {
+  te: {
+    appName: 'స్మృతి కేర్',
+    remindersTitle: 'వాయిస్ కేర్ రిమైండర్లు',
+    addReminder: 'రిమైండర్ జోడించండి',
+    memoryBoxTitle: 'కుటుంబ మెమరీ బాక్స్',
+    addPerson: 'వ్యక్తిని జోడించండి',
+    whoIsThis: 'ఇది ఎవరు?',
+    recordVoice: 'వాయిస్ రికార్డ్ చేయండి',
+    markDone: 'పూర్తయింది',
+    level: 'స్థాయి',
+    reset: 'రీసెట్',
+  },
+  hi: {
+    appName: 'स्मृति केयर',
+    remindersTitle: 'आवाज़ केयर रिमाइंडर',
+    addReminder: 'रिमाइंडर जोड़ें',
+    memoryBoxTitle: 'पारिवारिक स्मृति बॉक्स',
+    addPerson: 'व्यक्ति जोड़ें',
+    whoIsThis: 'यह कौन हैं?',
+    recordVoice: 'आवाज़ रिकॉर्ड करें',
+    markDone: 'हो गया',
+    level: 'स्तर',
+    reset: 'रीसेट',
+  },
+  en: {
+    appName: 'SmritiCare',
+    remindersTitle: 'Voice Care Reminders',
+    addReminder: 'Add Reminder',
+    memoryBoxTitle: 'Family Memory Box',
+    addPerson: 'Add Person',
+    whoIsThis: 'Who is this?',
+    recordVoice: 'Record Voice',
+    markDone: 'Mark as Done',
+    level: 'Level',
+    reset: 'Reset',
+  }
+};
