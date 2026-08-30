@@ -1,3 +1,4 @@
+// src/app/components/MemoryVault.jsx
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
@@ -28,7 +29,6 @@ import {
   Play
 } from 'lucide-react';
 
-// Multilingual Routine Reminders
 const ROUTINE_REMINDERS_DATA = {
   en: [
     { 
@@ -82,7 +82,7 @@ const ROUTINE_REMINDERS_DATA = {
       title: 'सुबह की ब्लड प्रेशर की दवा', 
       time: '08:30', 
       type: 'medicine', 
-      audioPrompt: 'सुबह की रक्तचाप की गोली एक गिलास पानी के साथ लेने का समय हो गया है।' 
+      audioPrompt: 'सुबह की ब्लड प्रेशर की दवा एक गिलास पानी के साथ लेने का समय हो गया है।' 
     },
     { 
       id: 102, 
@@ -238,13 +238,11 @@ export default function MemoryVault({ language = 'en' }) {
   const langCode = language === 'te' ? 'te-IN' : language === 'hi' ? 'hi-IN' : 'en-IN';
 
   const [prompts, setPrompts] = useState([]);
-  
-  // Dynamically load reminders matching the chosen language
   const [routineReminders, setRoutineReminders] = useState(
     ROUTINE_REMINDERS_DATA[language] || ROUTINE_REMINDERS_DATA.en
   );
 
-  // Update routine reminders whenever language changes
+  // Sync reminders when language is toggled to Hindi, Telugu, or English
   useEffect(() => {
     setRoutineReminders(ROUTINE_REMINDERS_DATA[language] || ROUTINE_REMINDERS_DATA.en);
   }, [language]);
@@ -253,7 +251,6 @@ export default function MemoryVault({ language = 'en' }) {
   const [quizState, setQuizState] = useState({});
   const [permissionStatus, setPermissionStatus] = useState('default');
   const [notifiedMap, setNotifiedMap] = useState({});
-  
   const [activeMenuId, setActiveMenuId] = useState(null);
 
   const [confirmModal, setConfirmModal] = useState({
@@ -308,15 +305,16 @@ export default function MemoryVault({ language = 'en' }) {
     const status = await requestNotificationPermission();
     setPermissionStatus(status);
     if (status === 'granted') {
-      triggerReminderNotification(
-        'SmritiCare Notifications Enabled',
-        language === 'te' ? 'నోటిఫికేషన్లు ప్రారంభించబడ్డాయి' : language === 'hi' ? 'सूचनाएं सक्षम की गईं' : 'Notifications enabled successfully.',
-        language === 'te' ? 'నోటిఫికేషన్లు ప్రారంభించబడ్డాయి' : language === 'hi' ? 'सूचनाएं सक्षम की गईं' : 'Notifications enabled successfully.'
-      );
+      const msg = language === 'hi'
+        ? 'सूचनाएं सक्षम की गईं'
+        : language === 'te'
+        ? 'నోటిఫికేషన్లు ప్రారంభించబడ్డాయి'
+        : 'Notifications enabled successfully.';
+      triggerReminderNotification('SmritiCare', msg, msg);
     }
   };
 
-  // Background Clock Loop for automated voice triggering
+  // Background Clock Loop
   useEffect(() => {
     const interval = setInterval(() => {
       const now = new Date();
@@ -345,11 +343,10 @@ export default function MemoryVault({ language = 'en' }) {
     return () => clearInterval(interval);
   }, [routineReminders, completedReminders, notifiedMap]);
 
-  // Microphone Recording Logic
+  // Audio Recording
   const startRecording = async () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      
       const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
         ? 'audio/webm;codecs=opus'
         : MediaRecorder.isTypeSupported('audio/ogg;codecs=opus')
@@ -392,13 +389,12 @@ export default function MemoryVault({ language = 'en' }) {
     }
   };
 
-  // Play voice note or synthesized speech in selected language
+  // Play voice in matching dialect
   const handlePlayVoice = (item) => {
     if (item.audioData) {
       try {
         const audio = new Audio(item.audioData);
         audio.volume = 1.0;
-        
         const playPromise = audio.play();
         if (playPromise !== undefined) {
           playPromise.catch(() => {
@@ -418,10 +414,10 @@ export default function MemoryVault({ language = 'en' }) {
     setCompletedReminders((prev) => ({ ...prev, [id]: isDone }));
     if (isDone) {
       speakText(
-        language === 'te' 
+        language === 'hi'
+          ? 'कार्य पूर्ण हुआ। बहुत अच्छा।'
+          : language === 'te' 
           ? 'పూర్తయింది. చాలా బాగుంది.' 
-          : language === 'hi' 
-          ? 'पूर्ण हुआ। बहुत अच्छा।' 
           : 'Marked as completed. Well done.', 
         langCode
       );
@@ -448,13 +444,23 @@ export default function MemoryVault({ language = 'en' }) {
           await db.memoryPrompts.delete(confirmModal.id);
           loadPrompts();
         }
-        speakText(`${confirmModal.title} removed`, langCode);
+        const delMsg = language === 'hi' 
+          ? `${confirmModal.title} को हटा दिया गया है` 
+          : language === 'te' 
+          ? `${confirmModal.title} తొలగించబడింది` 
+          : `${confirmModal.title} removed`;
+        speakText(delMsg, langCode);
       } catch (err) {
         console.error('Failed to delete person:', err);
       }
     } else if (confirmModal.type === 'reminder') {
       setRoutineReminders((prev) => prev.filter((r) => r.id !== confirmModal.id));
-      speakText(`${confirmModal.title} removed`, langCode);
+      const delMsg = language === 'hi' 
+        ? `${confirmModal.title} रिमाइंडर हटा दिया गया` 
+        : language === 'te' 
+        ? `${confirmModal.title} తొలగించబడింది` 
+        : `${confirmModal.title} removed`;
+      speakText(delMsg, langCode);
     }
     setConfirmModal({ isOpen: false, type: null, id: null, title: '' });
   };
@@ -462,10 +468,10 @@ export default function MemoryVault({ language = 'en' }) {
   const handleRecognizeQuiz = (id, correctName) => {
     setQuizState((prev) => ({ ...prev, [id]: 'correct' }));
     speakText(
-      language === 'te'
-        ? `అవును! ఇది ${correctName}. అద్భుతం!`
-        : language === 'hi'
+      language === 'hi'
         ? `हाँ! यह ${correctName} हैं। बहुत बढ़िया!`
+        : language === 'te'
+        ? `అవును! ఇది ${correctName}. అద్భుతం!`
         : `Yes! That is ${correctName}. Great memory!`,
       langCode
     );
@@ -474,10 +480,10 @@ export default function MemoryVault({ language = 'en' }) {
   const handleMistakeQuiz = (id, wrongName, correctName) => {
     setQuizState((prev) => ({ ...prev, [id]: 'wrong' }));
     speakText(
-      language === 'te'
-        ? `కాదు. ఇది ${correctName}. నిదానంగా చూడండి.`
-        : language === 'hi'
+      language === 'hi'
         ? `नहीं। यह ${correctName} हैं। आराम से देखिए।`
+        : language === 'te'
+        ? `కాదు. ఇది ${correctName}. నిదానంగా చూడండి.`
         : `Not quite. This is ${correctName}. Take your time.`,
       langCode
     );
@@ -507,7 +513,9 @@ export default function MemoryVault({ language = 'en' }) {
       setRecordedAudioBase64(null);
       setShowAddPersonForm(false);
       loadPrompts();
-      speakText(`${newName} added`, langCode);
+
+      const addMsg = language === 'hi' ? `${newName} को जोड़ दिया गया है` : `${newName} added`;
+      speakText(addMsg, langCode);
     } catch (err) {
       console.error('Failed to add memory prompt:', err);
     }
@@ -530,7 +538,9 @@ export default function MemoryVault({ language = 'en' }) {
     setRemTime('');
     setRemAudio('');
     setShowAddReminderForm(false);
-    speakText(`${remTitle} saved`, langCode);
+    
+    const saveMsg = language === 'hi' ? `${remTitle} रिमाइंडर सुरक्षित हुआ` : `${remTitle} saved`;
+    speakText(saveMsg, langCode);
   };
 
   return (
@@ -569,7 +579,7 @@ export default function MemoryVault({ language = 'en' }) {
         </div>
       )}
 
-      {/* Top Banner: Notification Permission */}
+      {/* Permission Bar */}
       {permissionStatus !== 'granted' && (
         <div className="bg-amber-50 border border-amber-200 rounded-xl p-3.5 flex items-center justify-between text-amber-900">
           <div className="flex items-center space-x-2 text-xs">
@@ -601,11 +611,12 @@ export default function MemoryVault({ language = 'en' }) {
           <div className="flex items-center gap-2">
             <button
               onClick={() => {
-                const testMsg = language === 'te' 
+                const testMsg = language === 'hi'
+                  ? 'स्मृति केयर आवाज़ अलर्ट सक्रिय है और ठीक से काम कर रहा है।'
+                  : language === 'te' 
                   ? 'స్మృతి కేర్ వాయిస్ అలర్ట్ విజయవంతంగా పనిచేస్తోంది.' 
-                  : language === 'hi' 
-                  ? 'स्मृति केयर आवाज़ अलर्ट सक्रिय है।' 
-                  : 'SmritiCare voice reminder alert active.';
+                  : 'SmritiCare voice reminder alert is working perfectly.';
+                speakText(testMsg, langCode);
                 triggerReminderNotification('SmritiCare Alert', testMsg, testMsg);
               }}
               className="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition border border-slate-200"
@@ -710,7 +721,7 @@ export default function MemoryVault({ language = 'en' }) {
                     </span>
 
                     <div className="flex items-center gap-1 relative">
-                      {/* Speaks aloud in selected Telugu/Hindi/English voice */}
+                      {/* Speaks aloud in selected language (Hindi / Telugu / English) */}
                       <button
                         onClick={() => speakText(item.audioPrompt, langCode)}
                         className="p-1 hover:bg-slate-200/80 rounded-lg text-indigo-600 transition"
@@ -827,7 +838,7 @@ export default function MemoryVault({ language = 'en' }) {
               />
             </div>
 
-            {/* Live Audio Microphone Recorder */}
+            {/* Microphone Live Voice Recorder */}
             <div className="p-3 bg-white rounded-xl border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <span className="text-xs font-bold text-slate-700">{t.actualVoice}</span>
