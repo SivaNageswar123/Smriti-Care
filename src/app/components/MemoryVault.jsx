@@ -28,29 +28,78 @@ import {
   Play
 } from 'lucide-react';
 
-const DEFAULT_ROUTINE_REMINDERS = [
-  { 
-    id: 101, 
-    title: 'Morning Blood Pressure Medicine', 
-    time: '08:30', 
-    type: 'medicine', 
-    audioPrompt: 'Time to take your morning blood pressure tablet with a glass of water.' 
-  },
-  { 
-    id: 102, 
-    title: 'Afternoon Lunch & Hydration', 
-    time: '13:00', 
-    type: 'meal', 
-    audioPrompt: 'It is lunchtime. Please enjoy your meal and drink some warm water.' 
-  },
-  { 
-    id: 103, 
-    title: 'Evening Memory Pill', 
-    time: '19:30', 
-    type: 'medicine', 
-    audioPrompt: 'Time for your evening pill after dinner.' 
-  },
-];
+// Multilingual Routine Reminders
+const ROUTINE_REMINDERS_DATA = {
+  en: [
+    { 
+      id: 101, 
+      title: 'Morning Blood Pressure Medicine', 
+      time: '08:30', 
+      type: 'medicine', 
+      audioPrompt: 'Time to take your morning blood pressure tablet with a glass of water.' 
+    },
+    { 
+      id: 102, 
+      title: 'Afternoon Lunch & Hydration', 
+      time: '13:00', 
+      type: 'meal', 
+      audioPrompt: 'It is lunchtime. Please enjoy your meal and drink some warm water.' 
+    },
+    { 
+      id: 103, 
+      title: 'Evening Memory Pill', 
+      time: '19:30', 
+      type: 'medicine', 
+      audioPrompt: 'Time for your evening pill after dinner.' 
+    },
+  ],
+  te: [
+    { 
+      id: 101, 
+      title: 'ఉదయం బీపీ మాత్ర', 
+      time: '08:30', 
+      type: 'medicine', 
+      audioPrompt: 'ఉదయం బీపీ మాత్రను ఒక గ్లాసు మంచినీళ్లతో వేసుకునే సమయం అయింది.' 
+    },
+    { 
+      id: 102, 
+      title: 'మధ్యాహ్న భోజనం & మంచినీరు', 
+      time: '13:00', 
+      type: 'meal', 
+      audioPrompt: 'మధ్యాహ్న భోజనం సమయం అయింది. దయచేసి భోజనం చేసి గోరువెచ్చని నీళ్లు తాగండి.' 
+    },
+    { 
+      id: 103, 
+      title: 'రాత్రి మెమరీ మాత్ర', 
+      time: '19:30', 
+      type: 'medicine', 
+      audioPrompt: 'రాత్రి భోజనం తర్వాత మీ మాత్ర వేసుకునే సమయం అయింది.' 
+    },
+  ],
+  hi: [
+    { 
+      id: 101, 
+      title: 'सुबह की ब्लड प्रेशर की दवा', 
+      time: '08:30', 
+      type: 'medicine', 
+      audioPrompt: 'सुबह की रक्तचाप की गोली एक गिलास पानी के साथ लेने का समय हो गया है।' 
+    },
+    { 
+      id: 102, 
+      title: 'दोपहर का भोजन और पानी', 
+      time: '13:00', 
+      type: 'meal', 
+      audioPrompt: 'दोपहर के भोजन का समय हो गया है। कृपया भोजन करें और गुनगुना पानी पिएं।' 
+    },
+    { 
+      id: 103, 
+      title: 'रात की याददाश्त की गोली', 
+      time: '19:30', 
+      type: 'medicine', 
+      audioPrompt: 'रात के खाने के बाद अपनी गोली लेने का समय हो गया है।' 
+    },
+  ]
+};
 
 const UI_TEXT = {
   en: {
@@ -189,16 +238,24 @@ export default function MemoryVault({ language = 'en' }) {
   const langCode = language === 'te' ? 'te-IN' : language === 'hi' ? 'hi-IN' : 'en-IN';
 
   const [prompts, setPrompts] = useState([]);
-  const [routineReminders, setRoutineReminders] = useState(DEFAULT_ROUTINE_REMINDERS);
+  
+  // Dynamically load reminders matching the chosen language
+  const [routineReminders, setRoutineReminders] = useState(
+    ROUTINE_REMINDERS_DATA[language] || ROUTINE_REMINDERS_DATA.en
+  );
+
+  // Update routine reminders whenever language changes
+  useEffect(() => {
+    setRoutineReminders(ROUTINE_REMINDERS_DATA[language] || ROUTINE_REMINDERS_DATA.en);
+  }, [language]);
+
   const [completedReminders, setCompletedReminders] = useState({});
   const [quizState, setQuizState] = useState({});
   const [permissionStatus, setPermissionStatus] = useState('default');
   const [notifiedMap, setNotifiedMap] = useState({});
   
-  // Dropdown states for three dots
   const [activeMenuId, setActiveMenuId] = useState(null);
 
-  // Confirmation modal state
   const [confirmModal, setConfirmModal] = useState({
     isOpen: false,
     type: null,
@@ -206,24 +263,20 @@ export default function MemoryVault({ language = 'en' }) {
     title: '',
   });
 
-  // Forms
   const [showAddPersonForm, setShowAddPersonForm] = useState(false);
   const [showAddReminderForm, setShowAddReminderForm] = useState(false);
   
-  // Person input state
   const [newName, setNewName] = useState('');
   const [newRelation, setNewRelation] = useState('');
   const [newAudioText, setNewAudioText] = useState('');
   const [newImage, setNewImage] = useState('');
 
-  // Live Audio Recording State
   const [isRecording, setIsRecording] = useState(false);
   const [recordedAudioBlobUrl, setRecordedAudioBlobUrl] = useState(null);
   const [recordedAudioBase64, setRecordedAudioBase64] = useState(null);
   const mediaRecorderRef = useRef(null);
   const audioChunksRef = useRef([]);
 
-  // Reminder input state
   const [remTitle, setRemTitle] = useState('');
   const [remTime, setRemTime] = useState('');
   const [remType, setRemType] = useState('medicine');
@@ -257,13 +310,13 @@ export default function MemoryVault({ language = 'en' }) {
     if (status === 'granted') {
       triggerReminderNotification(
         'SmritiCare Notifications Enabled',
-        'You will now receive scheduled meal and medicine alerts.',
+        language === 'te' ? 'నోటిఫికేషన్లు ప్రారంభించబడ్డాయి' : language === 'hi' ? 'सूचनाएं सक्षम की गईं' : 'Notifications enabled successfully.',
         language === 'te' ? 'నోటిఫికేషన్లు ప్రారంభించబడ్డాయి' : language === 'hi' ? 'सूचनाएं सक्षम की गईं' : 'Notifications enabled successfully.'
       );
     }
   };
 
-  // Background Clock Loop
+  // Background Clock Loop for automated voice triggering
   useEffect(() => {
     const interval = setInterval(() => {
       const now = new Date();
@@ -292,7 +345,7 @@ export default function MemoryVault({ language = 'en' }) {
     return () => clearInterval(interval);
   }, [routineReminders, completedReminders, notifiedMap]);
 
-  // Audio Recording
+  // Microphone Recording Logic
   const startRecording = async () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -339,7 +392,7 @@ export default function MemoryVault({ language = 'en' }) {
     }
   };
 
-  // Voice playback handler
+  // Play voice note or synthesized speech in selected language
   const handlePlayVoice = (item) => {
     if (item.audioData) {
       try {
@@ -483,7 +536,7 @@ export default function MemoryVault({ language = 'en' }) {
   return (
     <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 flex flex-col space-y-8 relative">
       
-      {/* 1. Delete Confirmation Modal */}
+      {/* 1. Confirmation Modal */}
       {confirmModal.isOpen && (
         <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-2xl p-5 max-w-sm w-full shadow-xl border border-slate-100 space-y-4">
@@ -532,7 +585,7 @@ export default function MemoryVault({ language = 'en' }) {
         </div>
       )}
 
-      {/* 2. Voice Routine Reminders */}
+      {/* 2. Voice Routine Reminders Section */}
       <section>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <div className="flex items-center space-x-3">
@@ -547,7 +600,14 @@ export default function MemoryVault({ language = 'en' }) {
 
           <div className="flex items-center gap-2">
             <button
-              onClick={() => triggerReminderNotification('SmritiCare Alert', 'Test Reminder Active', 'Test alert working.')}
+              onClick={() => {
+                const testMsg = language === 'te' 
+                  ? 'స్మృతి కేర్ వాయిస్ అలర్ట్ విజయవంతంగా పనిచేస్తోంది.' 
+                  : language === 'hi' 
+                  ? 'स्मृति केयर आवाज़ अलर्ट सक्रिय है।' 
+                  : 'SmritiCare voice reminder alert active.';
+                triggerReminderNotification('SmritiCare Alert', testMsg, testMsg);
+              }}
               className="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition border border-slate-200"
             >
               {t.testAlert}
@@ -650,6 +710,7 @@ export default function MemoryVault({ language = 'en' }) {
                     </span>
 
                     <div className="flex items-center gap-1 relative">
+                      {/* Speaks aloud in selected Telugu/Hindi/English voice */}
                       <button
                         onClick={() => speakText(item.audioPrompt, langCode)}
                         className="p-1 hover:bg-slate-200/80 rounded-lg text-indigo-600 transition"
@@ -707,7 +768,7 @@ export default function MemoryVault({ language = 'en' }) {
         </div>
       </section>
 
-      {/* 3. Digital Memory Box */}
+      {/* 3. Memory Box Section */}
       <section>
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center space-x-3">
@@ -766,7 +827,7 @@ export default function MemoryVault({ language = 'en' }) {
               />
             </div>
 
-            {/* Microphone Control Area */}
+            {/* Live Audio Microphone Recorder */}
             <div className="p-3 bg-white rounded-xl border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <span className="text-xs font-bold text-slate-700">{t.actualVoice}</span>
@@ -954,7 +1015,7 @@ export default function MemoryVault({ language = 'en' }) {
         </div>
       </section>
 
-      {/* Reassurance Footer */}
+      {/* Note Footer */}
       <div className="bg-indigo-50/70 border border-indigo-100 rounded-xl p-4 flex items-center gap-3 text-indigo-900">
         <Sparkles className="w-5 h-5 text-indigo-600 flex-shrink-0" />
         <p className="text-xs leading-relaxed">
